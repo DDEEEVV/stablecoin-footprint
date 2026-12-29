@@ -312,7 +312,29 @@ document.addEventListener('click',e=>{
   else return
   render()
 })
-fetch('snapshot.json').then(r=>r.json()).then(d=>{
+function bundledSnapshot(){
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src='offline.js?v=3'
+    script.onload=()=>resolve(window.footprintSnapshot)
+    script.onerror=()=>reject(Error('No bundled data'))
+    document.head.append(script)
+  })
+}
+async function loadSnapshot(){
+  if(location.protocol==='file:')return bundledSnapshot()
+  try{
+    const response=await fetch('snapshot.json?v=3',{cache:'no-store'})
+    if(!response.ok)throw Error('Snapshot request failed')
+    const snapshot=await response.json()
+    if(!snapshot.coins||!snapshot.market)throw Error('Outdated snapshot')
+    return snapshot
+  }catch{
+    el('notice').textContent='Using the bundled snapshot. Check the displayed date before comparing prices.'
+    return bundledSnapshot()
+  }
+}
+loadSnapshot().then(d=>{
   data=d
   el('asof').textContent='DeFiLlama   /   Daily snapshot   ·   '+d.dates.at(-1)+' UTC'
   if(Date.now()-Date.parse(d.dates.at(-1))>3*86400000)el('notice').textContent='Historical snapshot. Last observation is over three days old.'
@@ -321,5 +343,6 @@ fetch('snapshot.json').then(r=>r.json()).then(d=>{
   window.onresize=draw
 }).catch(err=>{
   console.error(err)
-  el('notice').textContent='Data unavailable. Reload the dashboard from the local server or GitHub Pages.'
+  el('asof').textContent='Snapshot unavailable'
+  el('notice').innerHTML='Could not load the dashboard. <a href="https://ddeeevv.github.io/stablecoin-footprint/?v=3">Open the published version ↗</a>'
 })

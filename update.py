@@ -89,6 +89,14 @@ def build(end):
             "market": market, "coins": load_coins(dates)}
 
 
+def write_offline(snapshot):
+    """Allow file:// use without fetching local JSON through a browser request."""
+    dest = ROOT / "offline.js"
+    temp = dest.with_suffix(".tmp")
+    temp.write_text("window.footprintSnapshot=" + snapshot.strip() + ";\n")
+    temp.replace(dest)
+
+
 def main():
     today = datetime.now(timezone.utc).date()
     parser = argparse.ArgumentParser()
@@ -101,6 +109,7 @@ def main():
     temp = dest.with_suffix(".tmp")
     temp.write_text(json.dumps(data, separators=(",",":"), allow_nan=False) + "\n")
     temp.replace(dest)
+    write_offline(dest.read_text())
     print("Updated through", end)
 
 

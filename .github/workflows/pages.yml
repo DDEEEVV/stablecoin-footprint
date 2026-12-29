@@ -19,7 +19,7 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - run: mkdir public && cp -R icons index.html style.css app.js metrics.js snapshot.json public/
+      - run: mkdir public && cp -R icons index.html style.css app.js metrics.js snapshot.json offline.js public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

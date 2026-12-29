@@ -36,3 +36,8 @@ class SnapshotTests(unittest.TestCase):
         d=date(2026,1,1)
         with self.assertRaises(ValueError):
             update.indexed([{'date':1767225600}]*2,d,d)
+
+    def test_offline_copy_matches(self):
+        payload=(update.ROOT/'offline.js').read_text().strip()
+        raw=payload.removeprefix('window.footprintSnapshot=').removesuffix(';')
+        self.assertEqual(json.loads(raw),json.loads((update.ROOT/'snapshot.json').read_text()))
