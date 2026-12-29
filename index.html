@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stablecoin Footprint · Network research</title><link rel="stylesheet" href="style.css">
+<main><header><strong><i>≋</i> Stablecoin Footprint</strong><div>DeFiLlama &nbsp; / &nbsp; Five-network sample</div><a href="https://github.com/DDEEEVV/stablecoin-footprint">Source ↗</a></header>
+<h1>Where stablecoins sit.</h1><p>Track the value of circulating USD-pegged stablecoins and each network’s share of the sample.</p>
+<div class="controls"><nav id="period" aria-label="Lookback"></nav><small id="dates"></small></div>
+<div class="stats" id="stats"></div>
+<section><div class="row"><h2 id="title">Loading observations…</h2><nav id="mode" aria-label="Chart measure"></nav></div>
+<div id="key"></div><svg id="chart" tabindex="0" role="img" aria-label="Stacked network history. Use arrow keys to inspect dates."></svg><output id="readout"></output></section>
+<section><div class="row"><h2>Network breakdown</h2><small>pp = percentage points</small></div><div class="scroll"><table><thead><tr><th>Network</th><th>USD value</th><th>Change</th><th>Growth</th><th>Share</th><th>Share shift</th></tr></thead><tbody id="rows"></tbody></table></div><p id="caption"></p></section>
+<details><summary>How to interpret these figures</summary><p>DeFiLlama reports USD value by chain. Changes may reflect issuance, redemptions, prices, bridges or coverage revisions. They cannot identify transfers between networks. Shares use only these five networks. Effective networks equals one divided by the sum of squared shares. Five equal shares score 5, and a single network scores 1.</p></details>
+<footer><a href="https://defillama.com/stablecoins">DeFiLlama Stablecoins ↗</a><a href="snapshot.json" download>Download daily data ↓</a></footer></main>
+<script src="metrics.js"></script><script src="app.js"></script></html>
