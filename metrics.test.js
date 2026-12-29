@@ -10,3 +10,14 @@ test('supply growth can coincide with falling share',()=>{
 test('baseline follows selected period',()=>{
   assert.equal(footprint({A:[10,8,6]},1).delta,-2)
 })
+const {analyzeCoin,basisPoints}=footprint
+test('threshold includes the boundary and gaps interrupt a run',()=>{
+  const c=analyzeCoin('USD',{prices:[1,.999,.998,null,1.001],units:[50,60,70,80,100]},4,10)
+  assert.deepEqual([c.valid,c.breaches,c.longest,c.worst,c.delta],[3,3,2,-20,50])
+  assert.equal(basisPoints(null),null)
+})
+test('unavailable supply baseline cannot imply growth',()=>{
+  const c=analyzeCoin('USD',{prices:[1,1],units:[null,100]},1,10)
+  assert.equal(c.growth,null)
+  assert.equal(c.delta,null)
+})

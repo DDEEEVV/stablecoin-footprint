@@ -2,9 +2,25 @@
 
 [Explore the dashboard](https://ddeeevv.github.io/stablecoin-footprint/) · [Daily network observations](snapshot.json) · [Calculation tests](metrics.test.js)
 
-How concentrated is the USD-pegged stablecoin market across Ethereum, Tron, Solana, Base and Arbitrum? Switch between dollar value and percentage share to separate changes in size from changes in composition.
+Track the global USD stablecoin market, compare twelve coins against a configurable peg threshold, and inspect where tokens circulate across five networks.
 
-![Stablecoin Footprint showing five networks and their relative shares](preview.png)
+![Global market, peg watch and searchable token explorer](preview.png)
+
+## Try a research workflow
+
+1. In **Market**, choose a period from seven days to one year. Sort by supply growth to separate issuance changes from price deviations. Star assets to save a watchlist in this browser.
+2. In **Peg monitor**, select a threshold from 5 to 100 basis points. Orange shows a daily observation below the band, blue above, green inside, and grey missing. A deviation exactly on the boundary counts as a breach.
+3. Open a coin to inspect its worst deviation, daily chart and circulating supply. In the calculator, 10,000 units at $0.95 show a $500 shortfall against face value. This excludes slippage, fees and redemption terms.
+4. In **Networks**, compare market share, dollar value and the latest token balances across Ethereum, Tron, Solana, Base and Arbitrum.
+5. Export the filtered coin histories or network time series to CSV. Saved coins and the threshold stay in local storage. Scenario inputs stay in memory.
+
+![Daily deviation history with a 25 basis point threshold](peg-monitor.png)
+
+## Data quality
+
+The collector checks [DeFiLlama global and network series](https://stablecoins.llama.fi/stablecoincharts/all), [daily price observations](https://stablecoins.llama.fi/stablecoinprices) and individual supply records. Global value includes all tracked USD-pegged assets. Coin rankings cover a fixed sample. Each coin's estimated value is its circulating units multiplied by its daily price. The network view has a separate denominator. [Token artwork credits](ICON_SOURCES.md).
+
+A 90-day change uses two endpoints 90 days apart. Breach counts consider the last 90 daily prices. Missing observations are excluded from denominators, break consecutive runs and leave chart gaps. For example, the original price feed has a gap on May 10, 2026. Stale snapshots are flagged after three days. Daily samples cannot capture every intraday deviation or establish reserve quality. Thresholds are local visual filters without external notifications.
 
 ## A finding from the first snapshot
 
@@ -18,9 +34,9 @@ Across the 365 daily intervals ending December 28, 2026 UTC, the five-network sa
 | Base | $5.07B | +$0.48B | +0.39 pp |
 | Arbitrum | $2.98B | −$5.37B | −1.87 pp |
 
-The screenshot and figures describe the first release. The interactive view follows the latest validated snapshot.
+The table and figures describe the first release. The interactive view follows the latest validated snapshot.
 
-## How to read the chart
+## How to read the network chart
 
 - Choose a lookback, then toggle **Share** and **USD**. Hover or use the arrow keys to read a specific day.
 - Each daily share divides a network's USD value by the combined value of these five networks. Share shift compares the first and last shares in percentage points.
