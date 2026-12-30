@@ -33,6 +33,11 @@ with sync_playwright() as pl:
  p.click('[data-days="365"]')
  assert p.locator('.tiles').count()==12
  if local:p.screenshot(path='peg-monitor.png',full_page=True)
+ p.select_option('#side0','USDC')
+ assert p.input_value('#side1')=='USDT'
+ with p.expect_download() as download:p.click('#pairExport')
+ lines=download.value.path().read_text().splitlines()
+ assert len(lines)==366 and 'USDC_gap_bp,USDT_gap_bp' in lines[0]
  p.click('[data-sort=worst]')
  p.fill('#search','usdt')
  assert p.locator('#table tbody tr').count()==1

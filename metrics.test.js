@@ -21,3 +21,9 @@ test('unavailable supply baseline cannot imply growth',()=>{
   assert.equal(c.growth,null)
   assert.equal(c.delta,null)
 })
+test('coin comparisons use only shared observations and absolute deviations',()=>{
+  const c=footprint.comparePegs([10,null,0,-20],[15,25,null,5],10)
+  assert.deepEqual(c.gaps,[-5,null,null,-25])
+  assert.deepEqual([c.count,c.both,c.left.mean,c.right.mean],[2,1,15,10])
+  assert.equal(footprint.comparePegs([null],[0],10).left.mean,null)
+})

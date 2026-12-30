@@ -96,3 +96,10 @@ footer{padding:6px 0 30px}
 #heatText,#trendText,#miniText{font:12px/1.6 ui-monospace,monospace}
 .cell{display:block;padding:7px;border-radius:6px}
 #mini{display:block;width:100%;margin-top:12px;touch-action:pan-y}
+#spread{display:block;width:100%;margin-top:12px;touch-action:pan-y}
+#spreadText{font:13px ui-monospace,monospace;color:var(--green)}
+#paired{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+#paired>div{padding:14px;border-radius:10px;background:#edf7f3}
+#paired>div+div{background:#edf2fb}
+#paired b{color:var(--ink)}
+@media(max-width:600px){#paired{grid-template-columns:1fr;gap:6px}#paired>div{padding:10px}}

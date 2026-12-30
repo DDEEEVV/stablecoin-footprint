@@ -69,3 +69,7 @@ Omit `--end` for the latest completed UTC day. Historical API revisions may chan
 ## Operations
 
 GitHub Actions runs the tests on code changes and schedules a daily refresh at 07:42 UTC. Each snapshot covers 365 intervals and one baseline observation. The updater replaces the file only after validation. Failed refreshes leave the previous dashboard available with its displayed dates. The Pages workflow publishes only the static dashboard files and validated snapshot.
+
+## Compare pegs
+
+In Peg monitor select two symbols to see their mean absolute distance from $1 and the number of days both reached your limit. Calculations exclude dates missing either quote. The difference chart uses the first quote minus the second in basis points relative to $1. The separate pair CSV preserves missing days as empty fields. These are daily reference prices, independent of execution fees or available liquidity.

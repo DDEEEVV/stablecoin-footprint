@@ -64,6 +64,7 @@ function lineChart(id,values,fmt,peg=false){
     html+=`<text x="${x(j)}" y="213" text-anchor="${i?'middle':'start'}">${dates[j].slice(5)}</text>`
   }
   const path=linePath(values,x,y)
+  if(id==='spread'&&lo<=0&&hi>=0)html+=`<path d="M0 ${y(0)}H${right}" stroke="#58767a" stroke-dasharray="4 3"/>`
   if(!peg&&valid.length===values.length)html+=`<path d="${path} L${right} 190 H0 Z" fill="url(#fill-${id})"/>`
   html+=`<path d="${path}" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" fill="none"/>`
   if(peg)values.forEach((v,i)=>{
@@ -75,8 +76,9 @@ function lineChart(id,values,fmt,peg=false){
     index=Math.max(0,Math.min(n,i))
     const v=values[index]
     el(id+'Guide').setAttribute('d',`M${x(index)} 12V190`)
+    el(id+'Point').style.display=v==null?'none':''
     el(id+'Point').setAttribute('cx',x(index))
-    el(id+'Point').setAttribute('cy',v==null?-99:y(v))
+    el(id+'Point').setAttribute('cy',v==null?0:y(v))
     el(id+'Text').textContent=dates[index]+' UTC   ·   '+(v==null?'No observation':fmt(v)+(peg?'   /   $'+num(1+v/10000,6):''))
   }
   show(n)
@@ -240,6 +242,7 @@ function draw(){
     const v=data.market.slice(-days-1)
     lineChart('trend',measure==='Value'?v:v.map(n=>n/v[0]-1),measure==='Value'?usd:pct)
   }
+  if(el('compare'))drawPair()
   if(el('detail').open)drawDetail()
 }
 function render(){
@@ -247,7 +250,7 @@ function render(){
   el('title').textContent=tab==='Market'?'Market overview':tab==='Networks'?'Network distribution':'Peg monitor'
   el('period').innerHTML=[7,30,90,180,365].map(v=>`<button data-days="${v}" aria-pressed="${days===v}">${v===365?'1Y':v+'D'}</button>`).join('')
   el('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===tab))
-  el('content').innerHTML=tab==='Networks'?networks():((tab==='Market'?overview():pegOverview())+filters())
+  el('content').innerHTML=tab==='Networks'?networks():((tab==='Market'?overview():pegOverview()+comparison())+filters())
   if(tab!=='Networks'){
     el('band').onchange=e=>{band=+e.target.value;persist();render()}
     el('search').value=query
@@ -277,9 +280,12 @@ function download(){
       }
     }
   }
+  saveCsv(output,'footprint-'+tab+'-'+days+'d-'+data.dates.at(-1)+'.csv')
+}
+function saveCsv(output,name){
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([output.map(row=>row.join(',')).join('\r\n')],{type:'text/csv'}))
-  a.download='footprint-'+tab+'-'+days+'d-'+data.dates.at(-1)+'.csv'
+  a.download=name
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
@@ -346,3 +352,35 @@ loadSnapshot().then(d=>{
   el('asof').textContent='Snapshot unavailable'
   el('notice').innerHTML='Could not load the dashboard. <a href="https://ddeeevv.github.io/stablecoin-footprint/?v=3">Open the published version ↗</a>'
 })
+
+let pair=['USDT','USDC']
+function comparison(){
+  const select=index=>`<select id="side${index}" aria-label="Comparison asset ${index+1}">${rows.map(r=>
+    `<option ${pair[index]===r.symbol?'selected':''}>${r.symbol}</option>`).join('')}</select>`
+  return `<section id="compare"><div class="row"><h2>Compare pegs</h2>
+    <div class="tools">${select(0)} vs ${select(1)}<button id="pairExport">Export pair ↓</button></div></div>
+    <div id="paired"></div><svg id="spread" tabindex="0" role="img" aria-label="Daily price difference in basis points. Use arrow keys for values."></svg>
+    <p id="spreadText"></p><p id="overlap"></p></section>`
+}
+function drawPair(){
+  const [a,b]=pair.map(symbol=>rows.find(r=>r.symbol===symbol))
+  const result=comparePegs(a.path,b.path,band)
+  const dates=data.dates.slice(-days)
+  const stats=(r,side)=>`<div>${coin(r.symbol)}<p>Mean absolute gap <b>${num(side.mean,2)} bp</b> · ${side.breaches} breach days</p></div>`
+  el('paired').innerHTML=stats(a,result.left)+stats(b,result.right)
+  el('overlap').textContent=`${result.count} of ${days} shared daily prices. Both coins reached or exceeded ±${band} bp on ${result.both} of those days. The chart shows ${a.symbol} minus ${b.symbol} relative to $1.`
+  lineChart('spread',result.gaps,bp)
+  pair.forEach((symbol,i)=>{
+    el('side'+i).onchange=e=>{
+      if(pair[1-i]===e.target.value)pair[1-i]=symbol
+      pair[i]=e.target.value
+      el('side'+(1-i)).value=pair[1-i]
+      drawPair()
+    }
+  })
+  el('pairExport').onclick=()=>{
+    const lines=[['date_utc',a.symbol+'_gap_bp',b.symbol+'_gap_bp','spread_bp','limit_bp'],
+      ...dates.map((d,i)=>[d,a.path[i],b.path[i],result.gaps[i],band])]
+    saveCsv(lines,pair.join('-')+'-'+days+'d.csv')
+  }
+}

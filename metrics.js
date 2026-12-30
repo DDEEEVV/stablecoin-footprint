@@ -34,3 +34,17 @@ function analyzeCoin(symbol,coin,days,band){
     worst,worstIndex:path.indexOf(worst),breaches,longest,path}
 }
 if(typeof module!=='undefined') Object.assign(module.exports,{analyzeCoin,basisPoints})
+
+function comparePegs(left,right,band){
+  if(left.length!==right.length)throw Error('Date windows must align')
+  const gaps=left.map((v,i)=>v==null||right[i]==null?null:v-right[i])
+  const shared=gaps.map((v,i)=>v==null?null:i).filter(i=>i!=null)
+  const summarize=series=>{
+    const abs=shared.map(i=>Math.abs(series[i]))
+    return {mean:abs.length?abs.reduce((a,b)=>a+b,0)/abs.length:null,
+      breaches:abs.filter(v=>v>=band).length}
+  }
+  const both=shared.filter(i=>Math.abs(left[i])>=band&&Math.abs(right[i])>=band).length
+  return {left:summarize(left),right:summarize(right),both,count:shared.length,gaps}
+}
+if(typeof module!=='undefined')module.exports.comparePegs=comparePegs
